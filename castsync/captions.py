@@ -75,13 +75,32 @@ def youtube_id(url: str) -> str | None:
     return m.group(1) if m else None
 
 
+_TAB = re.compile(r"/(streams|videos|live|featured|shorts|playlists|community)/?$", re.I)
+
+
+def channel_tabs(url: str) -> list[str]:
+    """A YouTube channel's Live and Videos tabs: episodes were streamed in later years and
+    uploaded as ordinary videos in earlier ones, so a backfill needs both. A playlist or any
+    other link is kept as it is."""
+    u = url.strip()
+    low = u.lower()
+    if "youtu" not in low or "list=" in low or "watch?" in low:
+        return [u]
+    base = _TAB.sub("", u.split("?")[0]).rstrip("/")
+    return [base + "/streams", base + "/videos"]
+
+
 def channels(cfg) -> list[str]:
-    """Where to list videos for a backfill: captions.channels, else the YouTube entries
-    of platforms.channels."""
+    """Where to list videos for a backfill: captions.channels exactly as written, else both the
+    Live and Videos tabs of each YouTube channel in platforms.channels."""
     own = settings(cfg)["channels"]
     if own:
         return own
-    return [u for u in (cfg.get("platforms.channels") or []) if "youtu" in u.lower()]
+    out: list[str] = []
+    for u in cfg.get("platforms.channels") or []:
+        if "youtu" in u.lower():
+            out += [t for t in channel_tabs(u) if t not in out]
+    return out
 
 
 class CaptionState:

@@ -1422,6 +1422,20 @@ class CaptionTests(unittest.TestCase):
         self.assertTrue(seen.get("skip_download"))
         self.assertTrue(seen.get("ignore_no_formats_error"))
 
+    def test_backfill_lists_live_and_videos_tabs(self):
+        cfg = make_cfg(self.tmp, captions={"enabled": True, "folder": str(self.folder)},
+                       platforms={"channels": ["https://www.youtube.com/PTRRadio/streams",
+                                               "https://www.youtube.com/@Other",
+                                               "https://www.twitch.tv/x/videos"]})
+        self.assertEqual(self.cap.channels(cfg), [
+            "https://www.youtube.com/PTRRadio/streams", "https://www.youtube.com/PTRRadio/videos",
+            "https://www.youtube.com/@Other/streams", "https://www.youtube.com/@Other/videos"])
+        self.assertEqual(self.cap.channel_tabs("https://www.youtube.com/playlist?list=PL123"),
+                         ["https://www.youtube.com/playlist?list=PL123"])
+        own = make_cfg(self.tmp, captions={"enabled": True, "folder": str(self.folder),
+                                           "channels": ["https://www.youtube.com/PTRRadio/videos"]})
+        self.assertEqual(self.cap.channels(own), ["https://www.youtube.com/PTRRadio/videos"])
+
     def test_needs_folder_when_enabled(self):
         with self.assertRaises(ValueError):
             self.cap.settings(make_cfg(self.tmp, captions={"enabled": True}))

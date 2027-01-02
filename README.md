@@ -380,7 +380,7 @@ castsync captions                # fetch up to 50; run it again until it says no
 castsync captions --status       # saved / waiting / none / failed, and the latest videos
 ```
 
-It lists the channels in `captions.channels`, or if that's empty, the YouTube entries in `platforms.channels` (for example `https://www.youtube.com/@YourChannel/streams`).
+It lists the channels in `captions.channels` exactly as written. If that's empty, it lists **both the Live and the Videos tab** of each YouTube channel in `platforms.channels`. For example, `https://www.youtube.com/PTRRadio/streams` gives `…/PTRRadio/streams` and `…/PTRRadio/videos`, so episodes uploaded as ordinary videos are covered as well as streams. A video that appears on both tabs is fetched once.
 
 **If YouTube refuses** ("Sign in to confirm you're not a bot"), set `platforms.cookies_file` as for audio downloads. A failed video is tried again on the next 4 runs, then left out (`castsync captions --status` shows it as failed).
 

@@ -188,8 +188,9 @@ captions:
   max_per_run: 10                 # videos checked per hourly run
   marker_file: PTR-CAPTIONS-SHARE.txt   # only write if this file is in the folder, so an
                                         # unmounted share never fills up a local folder
-  # channels: [https://www.youtube.com/@YourChannel/streams]   # default: the YouTube
-  #   entries in platforms.channels; used by `castsync captions` to backfill old streams
+  # channels: [https://www.youtube.com/@YourChannel/streams]   # default: the Live AND Videos
+  #   tabs of each YouTube channel in platforms.channels; used by `castsync captions` to
+  #   backfill old episodes, streamed or uploaded
 
 # --- Report email (sent only when castsync did something or hit a problem) -----
 # Works with any SMTP server. Pick a preset or use "custom" and fill in the server.

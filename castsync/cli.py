@@ -99,14 +99,22 @@ def cmd_captions(cfg, args):
         print("No YouTube channel to list: add one to captions.channels or platforms.channels.")
         return 2
     videos = []
+    listed = 0
+    seen = set()
     for u in urls:
         try:
             found = captions.list_channel(cfg, u, None)
         except Exception as e:
+            # A channel may have no Live or no Videos tab; carry on with the others.
             print(f"Could not list {u}: {e}")
-            return 1
+            continue
+        listed += 1
+        new = [v for v in found if v["id"] not in seen]
+        seen.update(v["id"] for v in new)
         print(f"{u}: {len(found)} video(s)")
-        videos += found
+        videos += new
+    if not listed:
+        return 1
     limit = args.limit or 50
     done = captions.export(cfg, state.db, videos, dry_run=args.dry_run, limit=limit)
     for d in done:
