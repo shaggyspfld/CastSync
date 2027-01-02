@@ -1403,6 +1403,25 @@ class CaptionTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.cap.export(missing, self.state.db, v, info_fn=lambda u: yt_info(), text_fn=lambda u: VTT)
 
+    def test_fetch_info_does_not_need_video_formats(self):
+        seen = {}
+
+        class FakeYDL:
+            def __init__(self, opts):
+                seen.update(opts)
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+            def extract_info(self, url, download=False):
+                return {"id": "aqz-KE-bpKQ"}
+
+        import yt_dlp
+        with mock.patch.object(yt_dlp, "YoutubeDL", FakeYDL):
+            self.cap.fetch_info(self.cfg, "https://www.youtube.com/watch?v=aqz-KE-bpKQ")
+        self.assertTrue(seen.get("skip_download"))
+        self.assertTrue(seen.get("ignore_no_formats_error"))
+
     def test_needs_folder_when_enabled(self):
         with self.assertRaises(ValueError):
             self.cap.settings(make_cfg(self.tmp, captions={"enabled": True}))
