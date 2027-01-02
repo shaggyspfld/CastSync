@@ -185,7 +185,10 @@ def write_video(folder: str, meta: dict, vtt: bytes | None) -> None:
 def fetch_info(cfg, url: str) -> dict:
     import yt_dlp
     from .platforms import _ydl_opts
-    with yt_dlp.YoutubeDL(_ydl_opts(cfg, {"skip_download": True})) as ydl:
+    # Only the captions are needed. Without ignore_no_formats_error, yt-dlp gives up with "Requested format
+    # is not available" whenever YouTube offers no downloadable audio/video to this client (common with
+    # cookies, or for old streams), even though the caption tracks are there.
+    with yt_dlp.YoutubeDL(_ydl_opts(cfg, {"skip_download": True, "ignore_no_formats_error": True})) as ydl:
         return ydl.extract_info(url, download=False) or {}
 
 
